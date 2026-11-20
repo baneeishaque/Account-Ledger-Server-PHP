@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.6-apache
 
 RUN docker-php-ext-install mysqli
 
