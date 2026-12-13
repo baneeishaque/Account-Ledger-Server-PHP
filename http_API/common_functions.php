@@ -25,37 +25,44 @@ function executeUserTransactionsSql(mysqli $con, string $get_transactions_sql): 
     echo json_encode(array("status" => $status, "transactions" => $userTransactions));
 }
 
-function appendDenominationRowDetail(array $transaction_row): array
+/**
+ * @return string SQL expression yielding a compact cash denomination summary
+ *                (e.g. 500×6 C5×1 C2×4 C1×1), empty when no counts are stored.
+ *                Built once per request; evaluated while rows are scanned.
+ */
+function denominationRowDetailSqlExpression(): string
 {
-    $denomination_labels = array(
-        "notes_500" => "500",
-        "notes_200" => "200",
-        "notes_100" => "100",
-        "notes_50" => "50",
-        "notes_20" => "20",
-        "notes_10" => "10",
-        "notes_5" => "5",
-        "notes_2" => "2",
-        "notes_1" => "1",
-        "coins_20" => "C20",
-        "coins_10" => "C10",
-        "coins_5" => "C5",
-        "coins_2" => "C2",
-        "coins_1" => "C1",
-        "coins_0_5" => "C0.5"
-    );
+    static $denomination_row_detail_sql_expression = null;
 
-    $row_detail_parts = array();
+    if ($denomination_row_detail_sql_expression === null) {
 
-    foreach ($denomination_labels as $denomination_column => $denomination_label) {
+        $denomination_labels = array(
+            "notes_500" => "500",
+            "notes_200" => "200",
+            "notes_100" => "100",
+            "notes_50" => "50",
+            "notes_20" => "20",
+            "notes_10" => "10",
+            "notes_5" => "5",
+            "notes_2" => "2",
+            "notes_1" => "1",
+            "coins_20" => "C20",
+            "coins_10" => "C10",
+            "coins_5" => "C5",
+            "coins_2" => "C2",
+            "coins_1" => "C1",
+            "coins_0_5" => "C0.5"
+        );
 
-        if (isset($transaction_row[$denomination_column]) && !is_null($transaction_row[$denomination_column]) && $transaction_row[$denomination_column] != 0) {
+        $denomination_row_detail_sql_parts = array();
 
-            $row_detail_parts[] = $denomination_label . "×" . intval($transaction_row[$denomination_column]);
+        foreach ($denomination_labels as $denomination_column => $denomination_label) {
+
+            $denomination_row_detail_sql_parts[] = "IF(`" . $denomination_column . "` IS NULL OR `" . $denomination_column . "` = 0, NULL, CONCAT('" . $denomination_label . "×', `" . $denomination_column . "`))";
         }
+
+        $denomination_row_detail_sql_expression = "CONCAT_WS(' ', " . implode(", ", $denomination_row_detail_sql_parts) . ") AS `row_detail`";
     }
 
-    $transaction_row["row_detail"] = implode(" ", $row_detail_parts);
-
-    return $transaction_row;
+    return $denomination_row_detail_sql_expression;
 }
