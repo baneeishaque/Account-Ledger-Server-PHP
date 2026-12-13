@@ -1,41 +1,7 @@
 <?php
 
 include_once 'config.php';
-
-function appendDenominationRowDetail(array $transaction_row): array
-{
-    $denomination_labels = array(
-        "notes_500" => "500",
-        "notes_200" => "200",
-        "notes_100" => "100",
-        "notes_50" => "50",
-        "notes_20" => "20",
-        "notes_10" => "10",
-        "notes_5" => "5",
-        "notes_2" => "2",
-        "notes_1" => "1",
-        "coins_20" => "C20",
-        "coins_10" => "C10",
-        "coins_5" => "C5",
-        "coins_2" => "C2",
-        "coins_1" => "C1",
-        "coins_0_5" => "C0.5"
-    );
-
-    $row_detail_parts = array();
-
-    foreach ($denomination_labels as $denomination_column => $denomination_label) {
-
-        if (isset($transaction_row[$denomination_column]) && !is_null($transaction_row[$denomination_column]) && $transaction_row[$denomination_column] != 0) {
-
-            $row_detail_parts[] = $denomination_label . "×" . intval($transaction_row[$denomination_column]);
-        }
-    }
-
-    $transaction_row["row_detail"] = implode(" ", $row_detail_parts);
-
-    return $transaction_row;
-}
+include_once 'common_functions.php';
 
 $user_id = filter_input(INPUT_GET, 'user_id');
 $account_id = filter_input(INPUT_GET, 'account_id');
