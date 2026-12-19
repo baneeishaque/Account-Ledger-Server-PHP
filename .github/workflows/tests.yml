@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mysqli, gettext
+          coverage: none
+
+      - name: Free port 3306 (stop preinstalled MySQL if running)
+        run: |
+          if systemctl is-active --quiet mysql; then
+            sudo systemctl stop mysql
+            echo "Stopped preinstalled MySQL service"
+          else
+            echo "MySQL service not active — port 3306 already free"
+          fi
+
+      - name: Run full-coverage test suite
+        run: php tests/run.php
