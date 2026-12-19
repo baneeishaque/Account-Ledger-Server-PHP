@@ -24,10 +24,10 @@ shared libraries), and an Android client.
 
 | Layer | Component | Pinned |
 |---|---|---|
-| Language | PHP | `^8.0.12` (see `composer.json`); CI/dev uses 8.5.6 via `mise.toml` |
+| Language | PHP | `^8.0.12` (see `composer.json`); CI/dev uses 8.5.12 via `mise.toml` |
 | DB driver | `ext-mysqli` | required (see `composer.json`) |
 | Database | MariaDB | `12.2.2-MariaDB-log` (probed live; min supported = 10.1 for `BEGIN NOT ATOMIC`) |
-| Toolchain pin | [`mise`](https://mise.jdx.dev) | `mise.toml` pins `github:adwinying/php` to `8.5.6` |
+| Toolchain pin | [`mise`](https://mise.jdx.dev) | `mise.toml` pins `github:verzly/php` to `8.5.12` |
 
 ## Local setup
 
