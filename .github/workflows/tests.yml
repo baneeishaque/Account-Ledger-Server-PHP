@@ -30,5 +30,14 @@ jobs:
             echo "MySQL service not active — port 3306 already free"
           fi
 
+      - name: Allow ephemeral mysqld datadir outside /var/lib/mysql (unload AppArmor profile)
+        run: |
+          if [ -f /etc/apparmor.d/usr.sbin.mysqld ]; then
+            sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.mysqld
+            echo "Unloaded mysqld AppArmor profile"
+          else
+            echo "No mysqld AppArmor profile present"
+          fi
+
       - name: Run full-coverage test suite
         run: php tests/run.php
